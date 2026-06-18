@@ -1,6 +1,6 @@
-# @white-label/nuxt3-ally
+# nuxt3-ally
 
-[![npm version](https://img.shields.io/npm/v/@white-label/nuxt3-ally)](https://www.npmjs.com/package/@white-label/nuxt3-ally)
+[![npm version](https://img.shields.io/npm/v/nuxt3-ally)](https://www.npmjs.com/package/nuxt3-ally)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 Nuxt 3 accessibility helper module with DevTools integration and **axe-core** runtime scanning. Catch WCAG violations during development — before they reach production.
@@ -19,16 +19,16 @@ Nuxt 3 accessibility helper module with DevTools integration and **axe-core** ru
 ## Quick Start
 
 ```bash
-npm install --save-dev @white-label/nuxt3-ally
+npm install --save-dev nuxt3-ally
 # or
-pnpm add -D @white-label/nuxt3-ally
+pnpm add -D nuxt3-ally
 ```
 
 Add to `nuxt.config.ts`:
 
 ```ts
 export default defineNuxtConfig({
-  modules: ['@white-label/nuxt3-ally'],
+  modules: ['nuxt3-ally'],
 })
 ```
 
@@ -38,7 +38,7 @@ Start your dev server and open Nuxt DevTools — you'll see the **"Nuxt a11y"** 
 
 ```ts
 export default defineNuxtConfig({
-  modules: ['@white-label/nuxt3-ally'],
+  modules: ['nuxt3-ally'],
   ally: {
     // Enable/disable the module (default: dev mode only)
     enabled: true,

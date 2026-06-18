@@ -8,7 +8,7 @@ import type { AllyModuleOptions } from './runtime/types'
 const logger = useLogger('nuxt3-ally')
 
 export default defineNuxtModule<AllyModuleOptions>({
-  meta: { name: '@white-label/nuxt3-ally', version: '1.0.0', configKey: 'ally' },
+  meta: { name: 'nuxt3-ally', version: '1.0.0', configKey: 'ally' },
   defaults: (nuxt) => ({
     enabled: nuxt.options.dev,
     defaultHighlight: false,
@@ -39,7 +39,7 @@ export default defineNuxtModule<AllyModuleOptions>({
     extendViteConfig((config) => {
       config.optimizeDeps = config.optimizeDeps || {}
       config.optimizeDeps.include = config.optimizeDeps.include || []
-      config.optimizeDeps.include.push('@white-label/nuxt3-ally > axe-core')
+      config.optimizeDeps.include.push('nuxt3-ally > axe-core')
     })
 
     if (options.verbose) logger.info('[nuxt3-ally] DevTools UI registered')

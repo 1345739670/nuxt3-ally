@@ -1,5 +1,5 @@
 {
-  "name": "@white-label/nuxt3-ally",
+  "name": "nuxt3-ally",
   "version": "1.0.0",
   "description": "Nuxt 3 accessibility helper module with DevTools integration and axe-core runtime scanning",
   "type": "module",
@@ -10,7 +10,7 @@
   "files": ["src", ".npmignore"],
   "repository": {
     "type": "git",
-    "url": "https://github.com/white-label/nuxt3-ally.git"
+    "url": "https://github.com/1345739670/nuxt3-ally.git"
   },
   "peerDependencies": { "nuxt": "^3.12.0" },
   "devDependencies": {
