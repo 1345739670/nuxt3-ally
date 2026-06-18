@@ -1,0 +1,124 @@
+/* ── Light Theme (default) ─────────────────────────────────────────────── */
+:root,
+:root.light {
+  /* 颜色系统 - 浅色主题 */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8fafc;
+  --bg-tertiary: #f1f5f9;
+  --bg-elevated: #ffffff;
+
+  /* 文字颜色 */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+
+  /* 边框颜色 */
+  --border-primary: #e2e8f0;
+  --border-secondary: #cbd5e1;
+
+  /* Impact 级别颜色 */
+  --impact-critical-bg: rgba(239, 68, 68, 0.1);
+  --impact-critical-text: #dc2626;
+  --impact-critical-border: #dc2626;
+
+  --impact-serious-bg: rgba(249, 115, 22, 0.1);
+  --impact-serious-text: #ea580c;
+  --impact-serious-border: #ea580c;
+
+  --impact-moderate-bg: rgba(234, 179, 8, 0.1);
+  --impact-moderate-text: #ca8a04;
+  --impact-moderate-border: #ca8a04;
+
+  --impact-minor-bg: rgba(34, 197, 94, 0.1);
+  --impact-minor-text: #16a34a;
+  --impact-minor-border: #16a34a;
+
+  /* 按钮颜色 */
+  --btn-primary-bg: #2563eb;
+  --btn-primary-hover: #1d4ed8;
+  --btn-secondary-bg: #f1f5f9;
+  --btn-secondary-hover: #e2e8f0;
+
+  /* 功能颜色 */
+  --success-color: #22c55e;
+  --success-bg: rgba(34, 197, 94, 0.1);
+
+  /* 阴影 */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* ── Dark Theme ─────────────────────────────────────────────────────────── */
+:root.dark {
+  /* 颜色系统 - 深色主题 */
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-tertiary: #334155;
+  --bg-elevated: #1e293b;
+
+  /* 文字颜色 */
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* 边框颜色 */
+  --border-primary: #334155;
+  --border-secondary: #475569;
+
+  /* Impact 级别颜色 */
+  --impact-critical-bg: rgba(239, 68, 68, 0.15);
+  --impact-critical-text: #f87171;
+  --impact-critical-border: #ef4444;
+
+  --impact-serious-bg: rgba(251, 191, 36, 0.15);
+  --impact-serious-text: #fbbf24;
+  --impact-serious-border: #f59e0b;
+
+  --impact-moderate-bg: rgba(59, 130, 246, 0.15);
+  --impact-moderate-text: #60a5fa;
+  --impact-moderate-border: #3b82f6;
+
+  --impact-minor-bg: rgba(34, 197, 94, 0.15);
+  --impact-minor-text: #4ade80;
+  --impact-minor-border: #22c55e;
+
+  /* 按钮颜色 */
+  --btn-primary-bg: #3b82f6;
+  --btn-primary-hover: #2563eb;
+  --btn-secondary-bg: #334155;
+  --btn-secondary-hover: #475569;
+
+  /* 功能颜色 */
+  --success-color: #22c55e;
+  --success-bg: rgba(34, 197, 94, 0.1);
+
+  /* 阴影 */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Shared Variables ────────────────────────────────────────────────────── */
+:root {
+  /* 字体 */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+
+  /* 圆角 */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* 间距 */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+
+  /* 过渡 */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+}

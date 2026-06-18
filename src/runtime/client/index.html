@@ -1,0 +1,1407 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nuxt3 a11y DevTools</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "vue": "https://cdn.jsdelivr.net/npm/vue@3.4.0/dist/vue.esm-browser.prod.js"
+        }
+      }
+    </script>
+    <style>
+      /* ── Reset & Base ─────────────────────────────────────────────────────── */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      :root {
+        --bg: #fff;
+        --fg: #1a1a2e;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --card-bg: #fff;
+        --hover-bg: #f9fafb;
+        --skeleton: #e5e7eb;
+        --primary: #2563eb;
+        --primary-fg: #fff;
+        --critical-bg: #fef2f2;
+        --critical-fg: #dc2626;
+        --critical-border: #dc2626;
+        --serious-bg: #fff7ed;
+        --serious-fg: #ea580c;
+        --serious-border: #d97706;
+        --moderate-bg: #fefce8;
+        --moderate-fg: #ca8a04;
+        --moderate-border: #2563eb;
+        --minor-bg: #f3f4f6;
+        --minor-fg: #6b7280;
+        --minor-border: #059669;
+      }
+      :root.dark {
+        --bg: #0f172a;
+        --fg: #f1f5f9;
+        --muted: #64748b;
+        --border: #334155;
+        --card-bg: #1e293b;
+        --hover-bg: #334155;
+        --skeleton: #334155;
+        --primary: #3b82f6;
+        --primary-fg: #fff;
+        --critical-bg: rgba(239, 68, 68, 0.15);
+        --critical-fg: #f87171;
+        --critical-border: #ef4444;
+        --serious-bg: rgba(251, 191, 36, 0.15);
+        --serious-fg: #fbbf24;
+        --serious-border: #f59e0b;
+        --moderate-bg: rgba(59, 130, 246, 0.15);
+        --moderate-fg: #60a5fa;
+        --moderate-border: #3b82f6;
+        --minor-bg: rgba(34, 197, 94, 0.15);
+        --minor-fg: #4ade80;
+        --minor-border: #22c55e;
+      }
+      #app {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ── Layout ───────────────────────────────────────────────────────────── */
+      .p-4 {
+        padding: 16px;
+      }
+      .mb-4 {
+        margin-bottom: 16px;
+      }
+      .mb-6 {
+        margin-bottom: 24px;
+      }
+      .space-y-3 > * + * {
+        margin-top: 12px;
+      }
+      .space-y-4 > * + * {
+        margin-top: 16px;
+      }
+      .gap-2 {
+        gap: 8px;
+      }
+      .gap-3 {
+        gap: 12px;
+      }
+      .gap-4 {
+        gap: 16px;
+      }
+      .flex {
+        display: flex;
+      }
+      .items-center {
+        align-items: center;
+      }
+      .items-start {
+        align-items: flex-start;
+      }
+      .justify-between {
+        justify-content: space-between;
+      }
+      .flex-wrap {
+        flex-wrap: wrap;
+      }
+      .flex-1 {
+        flex: 1;
+      }
+      .flex-shrink-0 {
+        flex-shrink: 0;
+      }
+      .min-w-0 {
+        min-width: 0;
+      }
+      .grid {
+        display: grid;
+      }
+      .grid-cols-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      @media (max-width: 640px) {
+        .grid-cols-4 {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      /* ── Typography ───────────────────────────────────────────────────────── */
+      .text-xs {
+        font-size: 12px;
+      }
+      .text-sm {
+        font-size: 14px;
+      }
+      .text-base {
+        font-size: 16px;
+      }
+      .text-lg {
+        font-size: 18px;
+      }
+      .text-xl {
+        font-size: 20px;
+      }
+      .text-2xl {
+        font-size: 24px;
+      }
+      .text-6xl {
+        font-size: 60px;
+      }
+      .font-semibold {
+        font-weight: 600;
+      }
+      .font-bold {
+        font-weight: 700;
+      }
+      .font-mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .uppercase {
+        text-transform: uppercase;
+      }
+      .tracking-wide {
+        letter-spacing: 0.025em;
+      }
+      .opacity-50 {
+        opacity: 0.5;
+      }
+      .opacity-70 {
+        opacity: 0.7;
+      }
+      .opacity-80 {
+        opacity: 0.8;
+      }
+      .text-center {
+        text-align: center;
+      }
+      .text-left {
+        text-align: left;
+      }
+      .truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .underline {
+        text-decoration: underline;
+      }
+      .no-underline {
+        text-decoration: none;
+      }
+      .scroll-mt-4 {
+        scroll-margin-top: 16px;
+      }
+
+      /* ── Cards ────────────────────────────────────────────────────────────── */
+      .card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+      .card.hoverable:hover {
+        border-color: var(--primary);
+      }
+      .card.ring-primary {
+        box-shadow: 0 0 0 2px var(--primary);
+      }
+
+      /* ── Badges ───────────────────────────────────────────────────────────── */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 1px 8px;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .badge-impact {
+        font-size: 11px;
+      }
+      .badge-impact.critical {
+        background: var(--critical-bg);
+        color: var(--critical-fg);
+      }
+      .badge-impact.serious {
+        background: var(--serious-bg);
+        color: var(--serious-fg);
+      }
+      .badge-impact.moderate {
+        background: var(--moderate-bg);
+        color: var(--moderate-fg);
+      }
+      .badge-impact.minor {
+        background: var(--minor-bg);
+        color: var(--minor-fg);
+      }
+      .badge-wcag {
+        color: var(--fg);
+        border: 1px solid var(--border);
+        background: transparent;
+      }
+      .badge-count {
+        background: var(--skeleton);
+        color: var(--fg);
+      }
+
+      /* ── Buttons ──────────────────────────────────────────────────────────── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--card-bg);
+        color: var(--fg);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          border-color 0.15s;
+        white-space: nowrap;
+      }
+      .btn:hover:not(:disabled) {
+        background: var(--hover-bg);
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: var(--primary-fg);
+        border-color: var(--primary);
+      }
+      .btn-primary:hover:not(:disabled) {
+        opacity: 0.9;
+      }
+
+      /* ── Form controls ────────────────────────────────────────────────────── */
+      .checkbox {
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+        accent-color: var(--primary);
+      }
+      .select {
+        padding: 4px 8px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 13px;
+        background: var(--card-bg);
+        color: var(--fg);
+        cursor: pointer;
+      }
+      .select:focus {
+        outline: none;
+        border-color: var(--primary);
+      }
+
+      /* ── Skeleton ─────────────────────────────────────────────────────────── */
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+      .skeleton {
+        background: var(--skeleton);
+        border-radius: 4px;
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+      .skeleton.h-4 {
+        height: 16px;
+      }
+      .skeleton.h-5 {
+        height: 20px;
+      }
+      .skeleton.h-6 {
+        height: 24px;
+      }
+      .skeleton.h-8 {
+        height: 32px;
+      }
+      .skeleton.w-16 {
+        width: 64px;
+      }
+      .skeleton.w-20 {
+        width: 80px;
+      }
+      .skeleton.w-24 {
+        width: 96px;
+      }
+      .skeleton.w-32 {
+        width: 128px;
+      }
+      .skeleton.w-3\/4 {
+        width: 75%;
+      }
+      .skeleton.w-full {
+        width: 100%;
+      }
+      .skeleton.w-5\/6 {
+        width: 83%;
+      }
+
+      /* ── Stats card ───────────────────────────────────────────────────────── */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+      @media (max-width: 640px) {
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      .stat-card {
+        display: block;
+        text-decoration: none;
+        color: inherit;
+      }
+      .stat-card .card {
+        padding: 12px;
+        height: 100%;
+      }
+      .stat-card .count {
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      .stat-card .label {
+        font-size: 12px;
+        opacity: 0.7;
+        margin-top: 4px;
+      }
+
+      /* ── Violation card ───────────────────────────────────────────────────── */
+      .vcard {
+        border-left: 4px solid transparent;
+      }
+      .vcard.critical {
+        border-left-color: var(--critical-border);
+      }
+      .vcard.serious {
+        border-left-color: var(--serious-border);
+      }
+      .vcard.moderate {
+        border-left-color: var(--moderate-border);
+      }
+      .vcard.minor {
+        border-left-color: var(--minor-border);
+      }
+      .vcard.pinned {
+        box-shadow: 0 0 0 2px var(--primary);
+      }
+      .vcard-header {
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .vcard-route {
+        font-size: 12px;
+        opacity: 0.7;
+        margin-bottom: 8px;
+      }
+      .vcard-help {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .vcard-desc {
+        font-size: 14px;
+        opacity: 0.8;
+        margin-bottom: 12px;
+      }
+      .learn-link {
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 16px;
+        color: var(--primary);
+        text-decoration: none;
+      }
+      .learn-link:hover {
+        text-decoration: underline;
+      }
+      .learn-link code {
+        padding: 1px 6px;
+        margin: 0 4px;
+        background: rgba(128, 128, 128, 0.1);
+        border-radius: 4px;
+        font-size: 12px;
+      }
+
+      /* ── Elements (collapsible) ───────────────────────────────────────────── */
+      details.group {
+        margin-top: 16px;
+      }
+      details.group > summary {
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        list-style: none;
+        user-select: none;
+      }
+      details.group > summary::-webkit-details-marker {
+        display: none;
+      }
+      details.group > summary:hover {
+        opacity: 0.8;
+      }
+      .chevron {
+        transition: transform 0.2s;
+        font-size: 12px;
+      }
+      details.group[open] > .chevron {
+        transform: rotate(90deg);
+      }
+      .el-card {
+        background: rgba(128, 128, 128, 0.06);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 12px;
+        transition: background 0.15s;
+      }
+      .el-card:hover {
+        background: rgba(128, 128, 128, 0.1);
+      }
+      .el-card.pinned {
+        box-shadow: 0 0 0 2px var(--primary);
+      }
+      .el-selector {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        background: rgba(128, 128, 128, 0.1);
+        padding: 2px 6px;
+        border-radius: 4px;
+        display: inline-block;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .el-failure {
+        font-size: 12px;
+        opacity: 0.7;
+        margin-top: 8px;
+        line-height: 1.5;
+      }
+      .el-locate {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 4px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        color: var(--muted);
+        transition: background 0.15s;
+        flex-shrink: 0;
+      }
+      .el-locate:hover {
+        background: rgba(128, 128, 128, 0.15);
+      }
+      .el-badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      /* ── Node badge buttons (in violation card header) ────────────────────── */
+      .node-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-left: auto;
+        max-width: 300px;
+        max-height: 80px;
+        overflow-y: auto;
+        padding: 4px;
+      }
+      .node-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        border: none;
+        transition: all 0.15s;
+        flex-shrink: 0;
+      }
+      .node-btn.on {
+        background: var(--primary);
+        color: #fff;
+      }
+      .node-btn.on:hover {
+        box-shadow: 0 0 0 2px var(--primary);
+      }
+      .node-btn.off {
+        background: #d1d5db;
+        color: #6b7280;
+        opacity: 0.5;
+      }
+      .node-btn.off:hover {
+        opacity: 0.75;
+      }
+
+      /* ── Empty state ──────────────────────────────────────────────────────── */
+      .empty-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 48px 16px;
+      }
+      .empty-card {
+        max-width: 448px;
+      }
+      .empty-icon {
+        font-size: 60px;
+        opacity: 0.5;
+        margin-bottom: 16px;
+        text-align: center;
+      }
+      .empty-title {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        text-align: center;
+      }
+      .empty-text {
+        font-size: 14px;
+        opacity: 0.7;
+        margin-bottom: 16px;
+        line-height: 1.6;
+      }
+      .empty-resources h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .empty-resources ul {
+        list-style: disc;
+        padding-left: 20px;
+        font-size: 14px;
+        opacity: 0.7;
+      }
+      .empty-resources li {
+        margin-bottom: 4px;
+        line-height: 1.5;
+      }
+      .empty-resources a {
+        color: var(--primary);
+        text-decoration: underline;
+      }
+
+      /* ── Section headers ──────────────────────────────────────────────────── */
+      .section-title {
+        font-size: 14px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        opacity: 0.7;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* ── Scroll to top ────────────────────────────────────────────────────── */
+      .scroll-top {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        z-index: 50;
+        transition:
+          opacity 0.3s,
+          transform 0.3s;
+      }
+      .scroll-top.v-enter-from,
+      .scroll-top.v-leave-to {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      /* ── Animations ───────────────────────────────────────────────────────── */
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .animate-spin {
+        animation: spin 1s linear infinite;
+      }
+      .fade-enter-active,
+      .fade-leave-active {
+        transition:
+          opacity 0.3s,
+          transform 0.3s;
+      }
+      .fade-enter-from,
+      .fade-leave-to {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <!-- ═══════════════════════════════════════════════════════════════════════
+       HEADER
+       ═══════════════════════════════════════════════════════════════════════ -->
+      <div class="p-4">
+        <div class="mb-4">
+          <div class="flex items-center gap-3 mb-2">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
+              <circle cx="12" cy="8" r="2.5" stroke="currentColor" stroke-width="2" />
+              <path
+                d="M12 11v5M8 22l4-6 4 6"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <h1 class="text-xl font-semibold">Accessibility Violations</h1>
+          </div>
+          <p class="text-sm opacity-70" style="margin-left: 28px">
+            Automated accessibility testing results powered by
+            <a href="https://www.deque.com/axe/" target="_blank" class="underline" style="color: var(--primary)"
+              >axe-core</a
+            >
+            <span v-if="axeVersion"> {{ axeVersion }}</span>
+          </p>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════════════════
+         CONTROL PANEL
+         ═══════════════════════════════════════════════════════════════════════ -->
+        <div class="card p-4 mb-4">
+          <div class="flex items-center justify-between gap-4 flex-wrap">
+            <div class="flex items-center gap-4 flex-wrap">
+              <!-- Run Scan -->
+              <button class="btn" :disabled="scanning" @click="triggerScan">
+                <span style="display: inline-block; width: 16px; text-align: center" :class="{'animate-spin':scanning}"
+                  >{{ scanning ? '⟳' : '▶' }}</span
+                >
+                {{ scanning ? 'Scanning' : 'Run Scan' }}
+              </button>
+
+              <!-- Clear Results -->
+              <button class="btn" :disabled="!hasViolations" @click="reset"><span>🗑</span> Clear Results</button>
+
+              <!-- Copy Report -->
+              <button class="btn" :disabled="!hasViolations" @click="copyReport"><span>📋</span> Copy Report</button>
+
+              <!-- Auto-scan -->
+              <label class="flex items-center gap-2" style="cursor: pointer">
+                <input type="checkbox" class="checkbox" :checked="autoScanEnabled" @change="toggleAutoScan" />
+                <span class="text-sm">Auto-scan on user events</span>
+              </label>
+              <span v-if="autoScanEnabled" style="color: #22c55e; font-size: 14px">✓</span>
+
+              <!-- WCAG Filter -->
+              <div v-if="hasViolations" class="flex items-center gap-2">
+                <span class="text-sm opacity-70">WCAG Level Filter:</span>
+                <select class="select" v-model="wcagFilter" aria-label="WCAG level filter">
+                  <option value="all">No filter</option>
+                  <option value="A">Level A</option>
+                  <option value="AA">Level AA</option>
+                  <option value="AAA">Level AAA</option>
+                </select>
+              </div>
+            </div>
+
+            <div v-if="autoScanEnabled" class="text-xs opacity-70">
+              Scanning automatically on mouse, keyboard, and touch events
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════════════════
+         VIOLATIONS SUMMARY
+         ═══════════════════════════════════════════════════════════════════════ -->
+        <div v-if="totalViolations > 0" class="mb-6">
+          <div class="mb-3 text-sm opacity-70">
+            <span class="font-semibold">{{ totalViolations }}</span> violation{{ totalViolations !== 1 ? 's' : '' }}
+            affecting <span class="font-semibold">{{ totalElements }}</span> element{{ totalElements !== 1 ? 's' : '' }}
+            <span v-if="totalPages > 0">
+              on <span class="font-semibold">{{ totalPages }}</span> page{{ totalPages !== 1 ? 's' : '' }}
+            </span>
+          </div>
+
+          <!-- Stats Card -->
+          <div class="stats-grid">
+            <a
+              v-for="stat in impactStats"
+              :key="stat.impact"
+              :href="stat.count > 0 ? '#' + stat.impact + '-issues' : undefined"
+              class="stat-card"
+              :style="{cursor:stat.count>0?'pointer':'default'}"
+            >
+              <div class="card" :class="{hoverable:stat.count>0}">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="badge badge-impact" :class="stat.impact">{{ stat.impact }}</span>
+                </div>
+                <div class="count">{{ stat.count }}</div>
+                <div class="label">{{ stat.elementsCount }} element{{ stat.elementsCount !== 1 ? 's' : '' }}</div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════════════════
+         LOADING SKELETON
+         ═══════════════════════════════════════════════════════════════════════ -->
+        <div v-if="loading">
+          <!-- Stats skeleton -->
+          <div class="mb-6">
+            <div class="mb-3 skeleton h-5 w-3/4"></div>
+            <div class="card p-4" style="background: rgba(128, 128, 128, 0.06)">
+              <div class="stats-grid">
+                <div v-for="i in 4" :key="i" style="display: flex; flex-direction: column; gap: 8px">
+                  <div class="skeleton h-4 w-20"></div>
+                  <div class="skeleton h-8 w-16"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Card skeletons -->
+          <div class="space-y-4">
+            <div v-for="i in 3" :key="i" class="space-y-3">
+              <div class="skeleton h-6 w-32"></div>
+              <div v-for="j in 2" :key="j" class="card p-4 space-y-3" style="background: rgba(128, 128, 128, 0.06)">
+                <div class="flex items-start gap-4">
+                  <div class="flex-1" style="display: flex; flex-direction: column; gap: 8px">
+                    <div class="skeleton h-5 w-24"></div>
+                    <div class="skeleton h-4 w-full"></div>
+                  </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px">
+                  <div class="skeleton h-4 w-full"></div>
+                  <div class="skeleton h-4 w-5/6"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════════════════
+         EMPTY STATE
+         ═══════════════════════════════════════════════════════════════════════ -->
+        <div v-else-if="!hasViolations" class="empty-wrap">
+          <div class="empty-card">
+            <div class="empty-icon">🔍</div>
+            <h2 class="empty-title">No issues found</h2>
+            <div class="text-left space-y-4">
+              <p class="empty-text">
+                No issues found does not necessarily mean your application is fully accessible. The commonly accepted
+                rate for automatically detectable accessibility issues is around 20-30%.
+              </p>
+              <p class="empty-text">
+                The automated accessibility testing results of this tool are coming from
+                <a href="https://www.deque.com/axe/" target="_blank" style="color: var(--primary)">axe-core</a>, which
+                is a great starting point for identifying potential accessibility issues.
+              </p>
+              <p class="empty-text">
+                For a more complete accessibility evaluation, consider testing manually against the
+                <a
+                  href="https://www.w3.org/WAI/standards-guidelines/wcag/"
+                  target="_blank"
+                  style="color: var(--primary)"
+                  >WCAG guidelines</a
+                >, with real users and assistive technologies to ensure accessibility for all.
+              </p>
+              <div class="empty-resources">
+                <h3>More resources to get you started:</h3>
+                <ul>
+                  <li>
+                    <a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility" target="_blank"
+                      >MDN Web Accessibility Documentation</a
+                    >
+                  </li>
+                  <li>
+                    <a href="https://aaardvarkaccessibility.com/wcag-plain-english/" target="_blank"
+                      >WCAG in Plain English</a
+                    >
+                  </li>
+                  <li>
+                    <a href="https://www.w3.org/WAI/standards-guidelines/wcag/" target="_blank"
+                      >Web Content Accessibility Guidelines "WCAG" (Normative)</a
+                    >
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════════════════
+         VIOLATIONS LIST
+         ═══════════════════════════════════════════════════════════════════════ -->
+        <div v-else class="space-y-4">
+          <div
+            v-if="!hasFilteredViolations"
+            class="text-center"
+            style="padding: 32px 16px; color: var(--muted); font-size: 13px"
+          >
+            ⚠ No violations match the current WCAG filter. Try selecting a different level.
+          </div>
+          <div v-for="group in displayGroups" :key="group.title">
+            <h3 :id="group.impact + '-issues'" class="section-title scroll-mt-4">
+              {{ group.title }}
+              <span class="badge badge-count">{{ group.violations.length }}</span>
+              <span class="text-xs font-normal opacity-70"
+                >({{ group.elementCount }} element{{ group.elementCount !== 1 ? 's' : '' }})</span
+              >
+            </h3>
+
+            <div class="space-y-3">
+              <div
+                v-for="(v, vi) in group.violations"
+                :key="v.id + (v.route||'') + vi"
+                class="card vcard"
+                :class="[v.impact||'minor', isViolationPinned(v) ? 'pinned' : '']"
+              >
+                <div class="p-4">
+                  <!-- Header row -->
+                  <div class="flex items-start justify-between gap-4 mb-3 vcard-header">
+                    <div class="flex-1">
+                      <div class="flex items-center gap-2 mb-2 flex-wrap">
+                        <span class="badge badge-impact" :class="v.impact||'minor'">{{ v.impact || 'UNKNOWN' }}</span>
+                        <span v-if="getWcagLevel(v.tags)" class="badge badge-wcag"
+                          >WCAG {{ getWcagLevel(v.tags) }}</span
+                        >
+                        <span class="text-sm font-mono opacity-70">{{ v.id }}</span>
+                        <!-- Pinned node badges -->
+                        <div v-if="hasPinnedNodes(v)" class="node-btns">
+                          <button
+                            v-for="(node,ni) in v.nodes"
+                            :key="ni"
+                            class="node-btn"
+                            :class="isNodePinned(node) ? 'on' : 'off'"
+                            :title="'Element ' + (getNodeId(node) || '#')"
+                            @click.stop="toggleNode(v, node)"
+                          >
+                            {{ getNodeId(node) || '#' }}
+                          </button>
+                        </div>
+                      </div>
+                      <!-- Route -->
+                      <div v-if="v.route" class="vcard-route flex items-center gap-1">
+                        <span>🔗</span>
+                        <span class="font-mono">{{ v.route }}</span>
+                      </div>
+                      <!-- Help -->
+                      <h4 class="vcard-help">{{ v.help }}</h4>
+                      <!-- Description -->
+                      <p v-if="v.description" class="vcard-desc">{{ v.description }}</p>
+                    </div>
+                  </div>
+
+                  <!-- Learn link -->
+                  <a :href="v.helpUrl" target="_blank" class="learn-link" @click.stop>
+                    Learn about the <code>{{ v.id }}</code> rule
+                  </a>
+
+                  <!-- Affected Elements (collapsible) -->
+                  <div v-if="v.nodes && v.nodes.length > 0">
+                    <details class="group" :open="v.nodes.length <= 3">
+                      <summary>
+                        <span class="chevron">▶</span>
+                        Affected Elements ({{ v.nodes.length }})
+                      </summary>
+                      <div style="padding-left: 24px; margin-top: 8px" class="space-y-2">
+                        <div
+                          v-for="(node, ni) in v.nodes"
+                          :key="ni"
+                          class="el-card"
+                          :class="{pinned:isNodePinned(node)}"
+                          style="cursor: pointer"
+                          @click="toggleNode(v, node)"
+                        >
+                          <div class="flex items-start gap-2">
+                            <span style="opacity: 0.5; margin-top: 2px; font-size: 12px">&lt;/&gt;</span>
+                            <div class="flex-1 min-w-0">
+                              <code class="el-selector">{{ getSelector(node.target) }}</code>
+                              <p v-if="node.failureSummary" class="el-failure">{{ node.failureSummary }}</p>
+                            </div>
+                            <div class="flex items-center gap-2 flex-shrink-0">
+                              <button
+                                class="el-locate"
+                                title="Scroll to element"
+                                @click.stop="scrollToElement(getSelector(node.target))"
+                              ></button>
+                              <div v-if="isNodePinned(node)" class="el-badge">{{ getNodeId(node) }}</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scroll to top -->
+      <button v-if="showScrollTop" class="scroll-top" @click="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+     SCRIPTS
+     ═══════════════════════════════════════════════════════════════════════ -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.4.0/dist/vue.global.prod.js"></script>
+    <script>
+      ;(function () {
+        'use strict'
+        if (!window.Vue) {
+          var r = document.getElementById('app')
+          if (r)
+            r.innerHTML =
+              '<div style="padding:24px;color:#991b1b;font-family:system-ui"><strong>Nuxt3 a11y DevTools failed to load</strong><p style="margin-top:8px;color:#666">Could not load Vue 3 runtime. Check network access to cdn.jsdelivr.net.</p></div>'
+          return
+        }
+
+        var createApp = window.Vue.createApp,
+          ref = window.Vue.ref,
+          computed = window.Vue.computed,
+          onMounted = window.Vue.onMounted,
+          onUnmounted = window.Vue.onUnmounted
+        var rpcRef = { current: null }
+        var RPC_NAMESPACE = 'nuxt-a11y-rpc'
+        var CHANNEL_NAME = 'nuxt-a11y-channel'
+
+        // ── Utilities ──────────────────────────────────────────────────────────
+        function getSelector(target) {
+          return Array.isArray(target) ? target.join(' > ') : String(target)
+        }
+        function getWcagLevel(tags) {
+          if (!tags || !tags.length) return null
+          var max = ''
+          for (var i = 0; i < tags.length; i++) {
+            var t = tags[i]
+            if (typeof t !== 'string' || t.indexOf('wcag') !== 0) continue
+            var m = t.match(/wcag\d+(a{1,3})$/)
+            if (m && m[1] && m[1].length > max.length) max = m[1]
+          }
+          return max ? max.toUpperCase() : null
+        }
+        function matchesWcagLevel(tags, level) {
+          if (level === 'all') return true
+          if (!tags || !tags.length) return false
+          var ll = level.length
+          for (var i = 0; i < tags.length; i++) {
+            var t = tags[i]
+            if (typeof t !== 'string' || t.indexOf('wcag') !== 0) continue
+            var m = t.match(/wcag\d+(a{1,3})$/)
+            if (m && m[1] && m[1].length <= ll) return true
+          }
+          return false
+        }
+
+        // ── Pinned elements state ──────────────────────────────────────────────
+        var pinnedElements = {}
+        var nextElementId = 1
+        function getNodeId(node) {
+          var s = getSelector(node.target)
+          return pinnedElements[s] || null
+        }
+        function isNodePinned(node) {
+          return !!pinnedElements[getSelector(node.target)]
+        }
+        function hasPinnedNodes(v) {
+          if (!v.nodes) return false
+          for (var i = 0; i < v.nodes.length; i++) {
+            if (pinnedElements[getSelector(v.nodes[i].target)]) return true
+          }
+          return false
+        }
+        function isViolationPinned(v) {
+          if (!v.nodes || !v.nodes.length) return false
+          for (var i = 0; i < v.nodes.length; i++) {
+            if (!pinnedElements[getSelector(v.nodes[i].target)]) return false
+          }
+          return true
+        }
+        function toggleNode(violation, node) {
+          var s = getSelector(node.target)
+          if (pinnedElements[s]) {
+            delete pinnedElements[s]
+            rpcRef.current && rpcRef.current.unhighlightElement(s).catch(function () {})
+          } else {
+            var id = nextElementId++
+            pinnedElements[s] = id
+            rpcRef.current && rpcRef.current.highlightElement(s, id, '#dc2626').catch(function () {})
+          }
+        }
+
+        // ── Copy report ────────────────────────────────────────────────────────
+        function formatReport(violations, route) {
+          var lines = ['# Accessibility Report', '', '**Route:** ' + route, '**Violations:** ' + violations.length, '']
+          var byImpact = {}
+          violations.forEach(function (v) {
+            var imp = v.impact || 'unknown'
+            if (!byImpact[imp]) byImpact[imp] = []
+            byImpact[imp].push(v)
+          })
+          var impacts = ['critical', 'serious', 'moderate', 'minor']
+          impacts.forEach(function (imp) {
+            if (!byImpact[imp] || !byImpact[imp].length) return
+            lines.push('## ' + imp.charAt(0).toUpperCase() + imp.slice(1) + ' (' + byImpact[imp].length + ')')
+            lines.push('')
+            byImpact[imp].forEach(function (v) {
+              lines.push('### ' + v.id + ' — ' + v.help)
+              if (v.description) lines.push(v.description)
+              lines.push('- Impact: ' + v.impact)
+              lines.push('- WCAG: ' + (getWcagLevel(v.tags) || 'N/A'))
+              lines.push('- Elements: ' + v.nodes.length)
+              lines.push('- Help: ' + v.helpUrl)
+              lines.push('')
+            })
+          })
+          return lines.join('\n')
+        }
+        function copyReport() {
+          var r = rpcRef.current
+          var violations = window.__a11yRefs ? window.__a11yRefs.violations.value : []
+          var route = window.__a11yRefs ? window.__a11yRefs.currentRoute.value : '/'
+          var text = formatReport(violations, route)
+          navigator.clipboard
+            .writeText(text)
+            .then(function () {
+              console.debug('[Nuxt3 a11y] Report copied to clipboard')
+            })
+            .catch(function () {
+              console.error('[Nuxt3 a11y] Failed to copy report')
+            })
+        }
+
+        // ── Theme Sync ─────────────────────────────────────────────────────────
+        // Auto-follow the host DevTools theme by observing the parent
+        // documentElement class, with a matchMedia fallback for standalone use.
+        function applySystemTheme() {
+          if (!window.matchMedia) return
+          var dark = window.matchMedia('(prefers-color-scheme: dark)').matches
+          document.documentElement.classList.toggle('dark', dark)
+        }
+        function syncFromHost() {
+          try {
+            var parentDoc = window.parent && window.parent.document
+            if (parentDoc && parentDoc !== document) {
+              var hostDark = parentDoc.documentElement.classList.contains('dark')
+              document.documentElement.classList.toggle('dark', hostDark)
+            } else {
+              applySystemTheme()
+            }
+          } catch (e) {
+            applySystemTheme()
+          }
+        }
+        syncFromHost()
+        var mql = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null
+        if (mql) {
+          var mqlListener = function (e) {
+            if (!document.documentElement.classList.contains('dark-host')) {
+              document.documentElement.classList.toggle('dark', e.matches)
+            }
+          }
+          if (mql.addEventListener) mql.addEventListener('change', mqlListener)
+          else mql.addListener(mqlListener)
+        }
+        try {
+          var parentObserver = new MutationObserver(function () {
+            syncFromHost()
+          })
+          if (window.parent && window.parent.document) {
+            parentObserver.observe(window.parent.document.documentElement, {
+              attributes: true,
+              attributeFilter: ['class'],
+            })
+          }
+        } catch (e) {
+          // Cross-origin parent — fall back to matchMedia only
+        }
+
+        // ── Vue App ────────────────────────────────────────────────────────────
+        var app = createApp({
+          setup: function () {
+            var scanning = ref(false)
+            var autoScanEnabled = ref(false)
+            var loading = ref(true)
+            var violations = ref([])
+            var currentRoute = ref('/')
+            var wcagFilter = ref('all')
+            var axeVersion = ref('')
+            var showScrollTop = ref(false)
+
+            window.__a11yRefs = {
+              scanning: scanning,
+              autoScanEnabled: autoScanEnabled,
+              loading: loading,
+              violations: violations,
+              currentRoute: currentRoute,
+              wcagFilter: wcagFilter,
+              axeVersion: axeVersion,
+            }
+
+            // ── Computed ────────────────────────────────────────────────────────
+            var filteredViolations = computed(function () {
+              var arr = violations.value || []
+              var f = wcagFilter.value
+              if (f === 'all') return arr
+              return arr.filter(function (v) {
+                return matchesWcagLevel(v.tags, f)
+              })
+            })
+
+            var violationsByImpact = computed(function () {
+              var g = { critical: [], serious: [], moderate: [], minor: [] }
+              var arr = filteredViolations.value
+              for (var i = 0; i < arr.length; i++) {
+                var v = arr[i]
+                var imp = v.impact || 'minor'
+                if (g[imp]) g[imp].push(v)
+                else g.minor.push(v)
+              }
+              return g
+            })
+
+            var impactStats = computed(function () {
+              return ['critical', 'serious', 'moderate', 'minor'].map(function (imp) {
+                return {
+                  impact: imp,
+                  count: violationsByImpact.value[imp].length,
+                  elementsCount: violationsByImpact.value[imp].reduce(function (s, v) {
+                    return s + v.nodes.length
+                  }, 0),
+                }
+              })
+            }, [])
+
+            var totalViolations = computed(function () {
+              return filteredViolations.value.length
+            })
+            var totalElements = computed(function () {
+              return filteredViolations.value.reduce(function (s, v) {
+                return s + v.nodes.length
+              }, 0)
+            })
+            var totalPages = computed(function () {
+              var routes = new Set()
+              filteredViolations.value.forEach(function (v) {
+                if (v.route) routes.add(v.route)
+              })
+              return routes.size
+            })
+            var hasViolations = computed(function () {
+              return (violations.value || []).length > 0
+            })
+            var hasFilteredViolations = computed(function () {
+              return filteredViolations.value.length > 0
+            })
+
+            var displayGroups = computed(function () {
+              var groups = []
+              ;['critical', 'serious', 'moderate', 'minor'].forEach(function (imp) {
+                var items = violationsByImpact.value[imp]
+                if (!items.length) return
+                items = [].concat(items).sort(function (a, b) {
+                  return a.id.localeCompare(b.id)
+                })
+                groups.push({
+                  title: imp.charAt(0).toUpperCase() + imp.slice(1) + ' Issues',
+                  impact: imp,
+                  violations: items,
+                  elementCount: items.reduce(function (s, v) {
+                    return s + v.nodes.length
+                  }, 0),
+                })
+              })
+              return groups
+            })
+
+            // ── Methods ─────────────────────────────────────────────────────────
+            function triggerScan() {
+              scanning.value = true
+              var r = rpcRef.current
+              if (r) r.triggerScan().catch(function () {})
+              setTimeout(function () {
+                scanning.value = false
+              }, 5000)
+            }
+            function toggleAutoScan() {
+              autoScanEnabled.value = !autoScanEnabled.value
+              var r = rpcRef.current
+              if (!r) return
+              if (autoScanEnabled.value) r.enableConstantScanning().catch(function () {})
+              else r.disableConstantScanning().catch(function () {})
+            }
+            function reset() {
+              var r = rpcRef.current
+              if (r) r.reset().catch(function () {})
+              violations.value = []
+              pinnedElements = {}
+              nextElementId = 1
+            }
+
+            // ── Scroll to top ───────────────────────────────────────────────────
+            function onScroll() {
+              showScrollTop.value = window.scrollY > 300
+            }
+            onMounted(function () {
+              window.addEventListener('scroll', onScroll)
+            })
+            onUnmounted(function () {
+              window.removeEventListener('scroll', onScroll)
+            })
+
+            return {
+              scanning: scanning,
+              autoScanEnabled: autoScanEnabled,
+              loading: loading,
+              violations: violations,
+              currentRoute: currentRoute,
+              wcagFilter: wcagFilter,
+              axeVersion: axeVersion,
+              showScrollTop: showScrollTop,
+              impactStats: impactStats,
+              totalViolations: totalViolations,
+              totalElements: totalElements,
+              totalPages: totalPages,
+              hasViolations: hasViolations,
+              hasFilteredViolations: hasFilteredViolations,
+              displayGroups: displayGroups,
+              triggerScan: triggerScan,
+              toggleAutoScan: toggleAutoScan,
+              reset: reset,
+              copyReport: copyReport,
+              getSelector: getSelector,
+              getWcagLevel: getWcagLevel,
+              isNodePinned: isNodePinned,
+              hasPinnedNodes: hasPinnedNodes,
+              isViolationPinned: isViolationPinned,
+              getNodeId: getNodeId,
+              toggleNode: toggleNode,
+              scrollToElement: function (s) {
+                var r = rpcRef.current
+                if (r) r.scrollToElement(s).catch(function () {})
+              },
+              window: window,
+            }
+          },
+        })
+
+        app.mount('#app')
+
+        // ── RPC attachment (async) ─────────────────────────────────────────────
+        var CDNS = [
+          'https://cdn.jsdelivr.net/npm/@nuxt/devtools-kit@1.6.0/dist/runtime/iframe-client.mjs',
+          'https://unpkg.com/@nuxt/devtools-kit@1.6.0/dist/runtime/iframe-client.mjs',
+        ]
+        function tryImportCdn(i) {
+          if (i >= CDNS.length) {
+            console.debug(
+              '[Nuxt3 a11y] iframe-client helper unavailable — UI rendered, but live scan results will not be received. (Check CSP / network.)'
+            )
+            return
+          }
+          import(/* @vite-ignore */ CDNS[i])
+            .then(function (mod) {
+              var fn = mod.onDevtoolsClientConnected
+              if (typeof fn !== 'function') throw new Error('onDevtoolsClientConnected missing')
+              fn(function (client) {
+                var rpc = client.devtools.extendClientRpc(RPC_NAMESPACE, {
+                  showViolations: function (p) {
+                    if (!window.__a11yRefs) return
+                    window.__a11yRefs.violations.value = p.violations || []
+                    window.__a11yRefs.currentRoute.value = p.currentRoute || '/'
+                    window.__a11yRefs.loading.value = false
+                    window.__a11yRefs.scanning.value = false
+                    if (p.axeVersion) window.__a11yRefs.axeVersion.value = p.axeVersion
+                  },
+                  scanRunning: function (r) {
+                    if (window.__a11yRefs) window.__a11yRefs.scanning.value = !!r
+                  },
+                  constantScanningEnabled: function (e) {
+                    if (window.__a11yRefs) window.__a11yRefs.autoScanEnabled.value = !!e
+                  },
+                  routeChanged: function (p) {
+                    if (window.__a11yRefs) window.__a11yRefs.currentRoute.value = p || '/'
+                  },
+                  activeTabChanged: function () {},
+                })
+                rpcRef.current = rpc
+                rpc.connected().catch(function (err) {
+                  console.debug('[Nuxt3 a11y] connected() error (expected before page plugin ready):', err)
+                })
+              })
+            })
+            .catch(function () {
+              tryImportCdn(i + 1)
+            })
+        }
+        tryImportCdn(0)
+      })()
+    </script>
+  </body>
+</html>
